@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YummyAtlas | Profesjonalne Wyprawy Górskie</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #d4a373;
+            --accent: #faedcd;
+            --dark: #0f0f0f;
+            --glass: rgba(255, 255, 255, 0.05);
+            --success: #2ecc71;
+            --danger: #e74c3c;
+        }
+ 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+ 
+        body {
+            background: var(--dark);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+ 
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+        }
+ 
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+ 
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+ 
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+ 
+        .nav-links a:hover { color: var(--primary); }
+ 
+        .login-btn, .logout-btn {
+            background: var(--primary);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+        }
+ 
+        .logout-btn { background: #c0392b; display: none; }
+ 
+        .promo-bar {
+            background: var(--primary);
+            color: black;
+            padding: 10px;
+            font-weight: bold;
+            text-align: center;
+            position: fixed;
+            top: 75px;
+            width: 100%;
+            z-index: 999;
+        }
+ 
+        .hero {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+ 
+        .background-img {
+            position: absolute;
+            width: 115%;
+            height: 115%;
+            object-fit: cover;
+            z-index: 1;
+            filter: brightness(0.4);
+            pointer-events: none;
+        }
+ 
+        .content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+ 
+        h1 {
+            font-size: clamp(3rem, 10vw, 6rem);
+            letter-spacing: 15px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+ 
+        #user-panel {
+            display: none;
+            background: var(--glass);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid var(--success);
+            backdrop-filter: blur(5px);
+        }
+ 
+        .section-padding { padding: 120px 10%; }
+ 
+        .about-section { background: #141414; }
+ 
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+ 
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+ 
+        .services-grid, .trips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+ 
+        .trip-card {
+            background: #1a1a1a;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+ 
+        .trip-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+ 
+        .trip-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+ 
+        .trip-info { padding: 25px; }
+ 
+        .trip-tag {
+            background: var(--primary);
+            color: black;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+ 
+        .trip-date { color: #888; font-size: 0.85rem; margin-bottom: 10px; }
+        .trip-price { font-size: 1.2rem; color: var(--primary); font-weight: bold; margin: 15px 0; }
+ 
+        .status-badge {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .status-ok { color: var(--success); }
+        .status-full { color: var(--danger); }
+ 
+        .service-card {
+            background: var(--glass);
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+ 
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+ 
+        .service-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+ 
+        .contact-section { padding: 100px 10%; }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 50px; }
+ 
+        form { display: flex; flex-direction: column; gap: 15px; }
+        input, textarea { padding: 15px; background: var(--glass); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 4px; }
+        .submit-btn { padding: 15px; background: var(--primary); border: none; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .submit-btn:hover { background: #b88a5d; }
+ 
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background: #222; padding: 40px; width: 90%; max-width: 400px; border-radius: 10px; position: relative; }
+        .close-modal { position: absolute; top: 20px; right: 20px; cursor: pointer; font-size: 1.5rem; }
+ 
+        footer { padding: 60px 10%; background: #050505; text-align: center; }
+        .social-icons a { color: white; font-size: 1.5rem; margin: 0 15px; transition: 0.3s; }
+        .social-icons a:hover { color: var(--primary); }
+ 
+        @media (max-width: 768px) {
+            .contact-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .promo-bar { top: 65px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+ 
+    <nav>
+        <div class="logo">YummyAtlas</div>
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#o-nas">O nas</a>
+            <a href="#wyprawy">Wyprawy</a>
+            <a href="#kontakt">Kontakt</a>
+            <span id="user-name-display" style="color: var(--primary); font-weight: bold;"></span>
+            <button id="auth-btn" class="login-btn" onclick="openModal()">Zaloguj</button>
+            <button id="logout-btn" class="logout-btn" onclick="handleLogout()">Wyloguj</button>
+        </div>
+    </nav>
+ 
+    <div class="promo-bar" id="promo-info">
+        ZAREJESTRUJ SIĘ I ODBIERZ -10% NA PIERWSZĄ WYPRAWĘ! 🏔️
+    </div>
+ 
+    <div class="hero">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80" class="background-img" id="parallax-bg">
+        <div class="content">
+            <h1>YummyAtlas</h1>
+            <p>Eksperci od niezapomnianych przeżyć na szczytach świata.</p>
+            <div id="user-panel">
+                <h3 style="color: var(--success)">Witaj, <span id="client-name">Podróżniku</span>!</h3>
+                <p>Twój kod rabatowy na pierwszą wyprawę: <strong>YUMMYSTART10</strong></p>
+            </div>
+        </div>
+    </div>
+ 
+    <section class="about-section section-padding" id="o-nas">
+        <div class="section-header">
+            <h2>Czym zajmuje się YummyAtlas?</h2>
+            <p style="max-width: 700px; margin: 0 auto; color: #aaa;">Nie jesteśmy zwykłym biurem podróży. Jesteśmy grupą przewodników, którzy zmieniają górskie marzenia w realne wspomnienia.</p>
+        </div>
+ 
+        <div class="services-grid">
+            <div class="service-card">
+                <i class="fas fa-hiking"></i>
+                <h3>Trekkingi z Przewodnikiem</h3>
+                <p>Od łagodnych szlaków w Beskidach po wymagające trasy w Tatrach i Alpach.</p>
+            </div>
+            <div class="service-card">
+                <i class="fas fa-mountain"></i>
+                <h3>Wyprawy Wysokogórskie</h3>
+                <p>Marzysz o Mont Blanc czy Himalajach? Organizujemy pełną logistykę i opiekę liderów.</p>
+            </div>
+            <div class="service-card">
+                <i class="fas fa-graduation-cap"></i>
+                <h3>Szkolenia i Kursy</h3>
+                <p>Uczymy obsługi raków, czekana i zasad bezpieczeństwa lawinowego.</p>
+            </div>
+        </div>
+    </section>
+ 
+    <section class="section-padding" id="wyprawy">
+        <div class="section-header">
+            <h2>Najbliższe Wyprawy</h2>
+            <p>Dołącz do naszych grup i przeżyj przygodę życia.</p>
+        </div>
+ 
+     <div class="trips-grid">
+    <div class="trip-card">
+        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80" alt="Tatry" class="trip-img">
+        <div class="trip-info">
+            <span class="trip-tag">Trekking</span>
+            <div class="trip-date"><i class="far fa-calendar-alt"></i> 15 - 20 Czerwca 2026</div>
+            <h3>Zimowe Przejście Tatr</h3>
+            <p style="color: #ccc; font-size: 0.9rem; margin-top: 10px;">Techniczne przejście graniami dla osób szukających emocji.</p>
+            <div class="trip-price">2 499 PLN</div>
+            <div class="status-badge status-ok"><i class="fas fa-check-circle"></i> Ostatnie 3 miejsca!</div>
+        </div>
+    </div>
+ 
+    <div class="trip-card">
+        <img src="https://images.unsplash.com/photo-1502784444187-359ac186c5bb?auto=format&fit=crop&w=600&q=80" alt="Alpy" class="trip-img">
+        <div class="trip-info">
+            <span class="trip-tag">High Altitude</span>
+            <div class="trip-date"><i class="far fa-calendar-alt"></i> 10 - 22 Lipca 2026</div>
+            <h3>Mont Blanc Classic</h3>
+            <p style="color: #ccc; font-size: 0.9rem; margin-top: 10px;">Klasyczna droga na dach Europy z pełną aklimatyzacją.</p>
+            <div class="trip-price">8 200 PLN</div>
+            <div class="status-badge status-ok"><i class="fas fa-check-circle"></i> Zapisy otwarte</div>
+        </div>
+    </div>
+ 
+   <div class="trip-card">
+                <img src="https://images.unsplash.com/photo-1520208422220-d12a3c588e6c?auto=format&fit=crop&w=600&q=80" alt="Himalaje" class="trip-img">
+                <div class="trip-info">
+                    <span class="trip-tag">Expedition</span>
+                    <div class="trip-date"><i class="far fa-calendar-alt"></i> 01 - 25 Września 2026</div>
+                    <h3>Nepal: Island Peak</h3>
+                    <p style="color: #ccc; font-size: 0.9rem; margin-top: 10px;">Wyprawa w samo serce Himalajów pod okiem ekspertów.</p>
+                    <div class="trip-price">14 500 PLN</div>
+                    <div class="status-badge status-full"><i class="fas fa-times-circle"></i> Brak wolnych miejsc</div>
+                </div>
+            </div>
+        </div>
+    </section>
+ 
+    <section class="contact-section" id="kontakt">
+        <div class="contact-grid">
+            <div>
+                <h2 style="color: var(--primary); margin-bottom: 20px;">Kontakt</h2>
+                <p>Chcesz dowiedzieć się więcej o terminach? Napisz do nas!</p>
+                <div style="margin-top: 30px;">
+                    <p><i class="fas fa-envelope"></i> kontakt@yummyatlas.pl</p>
+                    <p><i class="fas fa-phone"></i> +48 123 456 789</p>
+                </div>
+            </div>
+            <form>
+                <input type="text" placeholder="Imię i Nazwisko" required>
+                <input type="email" placeholder="E-mail" required>
+                <textarea rows="5" placeholder="W czym możemy Ci pomóc?"></textarea>
+                <button type="submit" class="submit-btn">WYŚLIJ ZAPYTANIE</button>
+            </form>
+        </div>
+    </section>
+ 
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 style="margin-bottom: 25px; text-align: center;">Zaloguj się</h2>
+            <form onsubmit="handleLogin(event)">
+                <input type="text" id="login-name" placeholder="Twoje Imię" required>
+                <input type="password" placeholder="Hasło" required>
+                <button type="submit" class="submit-btn">WEJDŹ DO KLUBU</button>
+            </form>
+        </div>
+    </div>
+ 
+    <footer>
+        <div class="social-icons">
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.6;">&copy; 2026 YummyAtlas. Wszystkie prawa zastrzeżone.</p>
+    </footer>
+ 
+    <script>
+        const bg = document.getElementById('parallax-bg');
+        const modal = document.getElementById('loginModal');
+ 
+        document.addEventListener('mousemove', (e) => {
+            const xVal = (window.innerWidth / 2 - e.clientX) / 20;
+            const yVal = (window.innerHeight / 2 - e.clientY) / 20;
+            bg.style.transform = `translate(${xVal}px, ${yVal}px) scale(1.15)`;
+        });
+ 
+        function openModal() { modal.style.display = 'flex'; }
+        function closeModal() { modal.style.display = 'none'; }
+ 
+        function handleLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('login-name').value;
+            localStorage.setItem('yummyUser', name);
+            checkAuth();
+            closeModal();
+        }
+ 
+        function handleLogout() {
+            localStorage.removeItem('yummyUser');
+            checkAuth();
+        }
+ 
+        function checkAuth() {
+            const user = localStorage.getItem('yummyUser');
+            const authBtn = document.getElementById('auth-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const userPanel = document.getElementById('user-panel');
+            const promoBar = document.getElementById('promo-info');
+            const nameDisplay = document.getElementById('user-name-display');
+            const clientName = document.getElementById('client-name');
+ 
+            if (user) {
+                authBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                userPanel.style.display = 'block';
+                promoBar.innerHTML = "WITAJ W EKPIE YUMMYATLAS! TWOJA ZNIŻKA -10% JEST AKTYWNA 🎫";
+                promoBar.style.background = "#2ecc71";
+                nameDisplay.innerText = `Cześć, ${user}!`;
+                clientName.innerText = user;
+            } else {
+                authBtn.style.display = 'block';
+                logoutBtn.style.display = 'none';
+                userPanel.style.display = 'none';
+                promoBar.innerHTML = "ZAREJESTRUJ SIĘ I ODBIERZ -10% NA PIERWSZĄ WYPRAWĘ! 🏔️";
+                promoBar.style.background = "#d4a373";
+                nameDisplay.innerText = "";
+            }
+        }
+ 
+        window.onload = checkAuth;
+        window.onclick = function(e) { if (e.target == modal) closeModal(); }
+    </script>
+</body>
+</html>
